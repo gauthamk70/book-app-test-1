@@ -5,7 +5,8 @@ import Edit from '../components/Edit'
 import { useEffect } from 'react'
 import { FaPlus } from 'react-icons/fa6'
 import { ToastContainer, toast } from 'react-toastify';
-import { addBookAPI, getUserProfileBooksAPI, getUserPurchasedAPI } from '../../services/allAPI'
+import { addBookAPI, getUserProfileBooksAPI, getUserPurchasedAPI, removeBooksAPI } from '../../services/allAPI'
+import { server_url } from '../../services/serverURL'
 
 
 function Profile() {
@@ -132,24 +133,42 @@ function Profile() {
     }
   }
 
+  const removeBooks=async(id)=>{
+        const token = sessionStorage.getItem("token")
+ if (token) {
+      const reqHeader = {
+        "Authorization": `Bearer ${token}`
+      }
+      const result= await removeBooksAPI(id,reqHeader)
+      if(result.status==200){
+        toast.success('book details deleted')
+        getUserBooks()
+      }else{
+        console.log(result);
+        
+      }
+    }
+  }
+
   return (
     <div>
       <div>
         <Header />
         <div style={{ height: "200px" }} className='bg-black'></div>
         <div style={{ width: "230px", height: "230px", borderRadius: "50%", marginLeft: "70px", marginTop: "-130px" }} className='bg-white p-3'>
-          <img className='w-full h-full object-cover rounded-full' src={dp ? dp : "https://cdn-icons-png.flaticon.com/512/149/149071.png"} alt="profile" />
+          <img className='w-full h-full object-cover rounded-full' src={dp=="" ? "https://cdn-icons-png.flaticon.com/512/149/149071.png" :dp.startsWith('https://lh3.googleusercontent.com/')?dp:`${server_url}/uploads/${dp}`} alt="profile" />
         </div>
 
         <div className='md:flex justify-between px-20 mt-5'>
           <div className='flex items-center'>
             <h1 className='font-bold md:text-3xl text-2xl'>{username}</h1>
             <FaUserCircle className='text-blue-400 text-2xl ms-3 mt-1' />
-            
+
           </div>
           <Edit />
         </div>
-        
+
+
 
       </div>
       <p className='md:px-20 px-5 my-5 text-justify'>Lorem ipsum dolor sit amet consectetur adipisicing elit. Maxime fugit voluptatibus possimus voluptatum repellendus. Itaque, officia. Dolorum, sequi quos recusandae maxime, perferendis dignissimos molestiae natus iure dolorem sed doloribus laudantium.
@@ -270,7 +289,7 @@ function Profile() {
                 <div className='px-4 mt-4 md:mt-0 items-center justify-between'>
                   <img className='h-50' src={book.imageUrl} alt="book" />
                   <div className="mt-4">
-                    <button type="button" className="text-white bg-linear-to-r from-red-500 via-red-600 to-red-700 hover:bg-linear-to-br focus:ring-4 focus:outline-none font-medium rounded-xl text-sm px-4 py-2.5 text-center leading-5">Delete</button>
+                    <button onClick={()=>removeBooks(book?._id)} type="button" className="text-white bg-linear-to-r from-red-500 via-red-600 to-red-700 hover:bg-linear-to-br focus:ring-4 focus:outline-none font-medium rounded-xl text-sm px-4 py-2.5 text-center leading-5">Delete</button>
 
 
                   </div>
@@ -286,32 +305,32 @@ function Profile() {
       {purchaceStatus &&
         <div className='p-10 my-20 shadow-rounded'>
           {/* duplicate div according to book */}
-          {purchasedBooks?.length>0?purchasedBooks.map(book=>(
+          {purchasedBooks?.length > 0 ? purchasedBooks.map(book => (
             <div className='p-5 rounded-3xl mt-4 bg-gray-100'>
-            <div className='md:grid grid-cols-[3fr_1fr]'>
-              <div className='px-4'>
-                <h1 className='text-2xl'>{book.title}</h1>
-                <h2 className='text-xl'>author</h2>
-                <h3 className='text-lg text-blue-500'>$ {book.discountPrice}</h3>
-                <p className='text-justify'>{book.abstract}</p>
-                <div className='flex mt-3'>
-                  <img width={'130px'} height={'80px'} src="https://static.vecteezy.com/system/resources/previews/023/629/698/non_2x/web-button-icon-purchase-button-free-png.png" alt="purchased" />
-                  
+              <div className='md:grid grid-cols-[3fr_1fr]'>
+                <div className='px-4'>
+                  <h1 className='text-2xl'>{book.title}</h1>
+                  <h2 className='text-xl'>author</h2>
+                  <h3 className='text-lg text-blue-500'>$ {book.discountPrice}</h3>
+                  <p className='text-justify'>{book.abstract}</p>
+                  <div className='flex mt-3'>
+                    <img width={'130px'} height={'80px'} src="https://static.vecteezy.com/system/resources/previews/023/629/698/non_2x/web-button-icon-purchase-button-free-png.png" alt="purchased" />
+
+
+                  </div>
+
+                </div>
+                <div className='px-4 mt-4 md:mt-0 '>
+                  <img className='h-75' src={book.imageUrl} alt="book" />
+
 
                 </div>
 
               </div>
-              <div className='px-4 mt-4 md:mt-0 '>
-                <img className='h-75' src={book.imageUrl} alt="book" />
 
-
-              </div>
-
-            </div>
-
-          </div>))
-          :
-          <p className='text-center text-2xl font-light'>No books purchased yet</p>
+            </div>))
+            :
+            <p className='text-center text-2xl font-light'>No books purchased yet</p>
           }
         </div>
       }

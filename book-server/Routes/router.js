@@ -5,6 +5,7 @@ const userController = require('../controller/userController')
 const bookController = require('../controller/bookController')
 const jwtMiddleware = require('../middleware/jwtMiddleware')
 const multerMiddleware = require('../middleware/multerMiddleware')
+const adminMiddleware = require('../middleware/adminMiddleware')
 
 const router = new express.Router()
 
@@ -34,6 +35,19 @@ router.get('/user-books/buy', jwtMiddleware, bookController.getPurchaseBookContr
 router.get('/view/:id', jwtMiddleware, bookController.viewBookController)
 // update user
 router.put('/user/:id/edit', jwtMiddleware, multerMiddleware.single('picture'), userController.editUserController)
+// makePayment
+router.put('/user/:id/buy', jwtMiddleware, bookController.bookPaymentController)
+// remove book
+router.delete('/user/:id/delete', jwtMiddleware, bookController.removeBooksController)
+
+// --------------Admin routes------------------------
+
+// get all books
+router.get('/admin/all-books',adminMiddleware,bookController.getAllBooksController)
+// get all users
+router.get('/admin/all-users',adminMiddleware,userController.getAllUsersController)
+// updateStaus
+router.put('/admin/:id/update',adminMiddleware,bookController.updateBookStatusController )
 
 
 module.exports = router

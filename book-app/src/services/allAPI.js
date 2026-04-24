@@ -50,3 +50,28 @@ export const viewBookAPI= async(id,reqHeader)=>{
 export const editUserAPI= async(id,reqBody,reqHeader)=>{
     return await commonAPI("PUT",`${server_url}/user/${id}/edit`,reqBody,reqHeader)
 }
+
+// admin- get all books API
+export const getAllAdminBooksAPI=async(reqHeader)=>{
+       return await commonAPI("GET",`${server_url}/admin/all-books`,{},reqHeader) 
+}
+
+// admin- get all users API
+export const getAllAdminUsersAPI=async(reqHeader)=>{
+       return await commonAPI("GET",`${server_url}/admin/all-users`,{},reqHeader) 
+}
+
+// admin- Update book status API
+export const getUpdateBookStatusAPI=async(id,reqHeader)=>{
+       return await commonAPI("PUT",`${server_url}/admin/${id}/update`,{},reqHeader) 
+}
+
+// romove books user 
+export const removeBooksAPI= async(id,reqHeader)=>{
+    return await commonAPI("DELETE",`${server_url}/user/${id}/delete`,{},reqHeader)
+}
+
+// make payment API 
+export const makePaymentAPI= async(id,reqHeader)=>{
+    return await commonAPI("PUT",`${server_url}/user/${id}/buy`,{},reqHeader)
+}

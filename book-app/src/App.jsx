@@ -12,6 +12,8 @@ import AdminCollection from './admin/pages/AdminCollection'
 import AdminProfile from './admin/pages/AdminProfile'
 import { useState } from 'react'
 import Preloader from './components/Preloader'
+import PaymentSuccess from './user/pages/PaymentSuccess'
+import PaymentError from './user/pages/PaymentError'
 
 function App() {
 
@@ -34,6 +36,9 @@ function App() {
         {/* user */}
         <Route path='/profile' element={<Profile />} />
         <Route path='/view/:id' element={<Viewbook />} />
+        <Route path='/payment-success' element={<PaymentSuccess />} />
+        <Route path='/payment-failed' element={<PaymentError />} />
+
 
         {/* admin */}
         <Route path='/admin/home' element={<AdminHome />} />

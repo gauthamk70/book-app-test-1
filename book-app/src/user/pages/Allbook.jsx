@@ -117,8 +117,9 @@ function AllBook() {
             <div className="grid grid-cols-4 gap-6">
 
               {/* Card 1 */}
-              {allBooks.length > 0 ? allBooks.map(book => (<div className="bg-white p-3 rounded shadow relative">
-                <FaEye className="absolute top-2 right-2 text-gray-500 cursor-pointer" />
+              {allBooks.length > 0 ? allBooks.map(book => (
+                <div  className="bg-white p-3 rounded shadow relative" hidden={book.status=="pending" || book.status=="sold"}>
+                {/* <FaEye className="absolute top-2 right-2 text-gray-500 cursor-pointer" /> */}
                 <img
                   src={book?.imageUrl}
                   className="w-full h-55 object-cover mb-3"

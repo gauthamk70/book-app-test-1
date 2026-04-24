@@ -5,6 +5,8 @@ import { CiInstagram } from "react-icons/ci";
 import { FaBarsProgress, FaCircleUser, FaXTwitter } from "react-icons/fa6";
 import { RiFacebookCircleLine } from "react-icons/ri";
 import { CiUser } from "react-icons/ci";
+import { server_url } from '../../services/serverURL';
+
 
 function Header() {
     const [listStatus, setListStatus] = useState(false)
@@ -58,7 +60,7 @@ function Header() {
                         :
                         <div className="relative inline-block text-left">
                             <button onClick={() => setDropDown(!dropDown)} className="w-full bg-white px-3 py-2  shadow-xs hover:bg-gray-50">
-                                <img width={'40px'} height={'40px'} style={{ borderRadius: '50%' }} className="mx-2" src={dp ? dp : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR1UaLkv8O-xPe0XZCknHsPSBaRAPo2939_7w&s"} alt="user" />
+                                <img width={'40px'} height={'40px'} style={{ borderRadius: '50%' }} className="mx-2" src={dp=="" ? "https://cdn-icons-png.flaticon.com/512/149/149071.png" :dp.startsWith('https://lh3.googleusercontent.com/')?dp:`${server_url}/uploads/${dp}`} alt="user" />
                             </button>
                             {dropDown && <div className="absolute right-0 z-10 mt-2 w-40 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black/5 focus:outline-hidden">
                                 <div className="py-1">
@@ -80,7 +82,7 @@ function Header() {
                     </Link>
                         : <div className="relative inline-block text-left">
                             <button onClick={() => setDropDown(!dropDown)} className="w-full  px-3 py-2 bg-gray-500 shadow-xs hover:bg-gray-50 rounded">
-                                <img width={'40px'} height={'40px'} style={{ borderRadius: '50%' }} className="mx-2" src={dp ? dp : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR1UaLkv8O-xPe0XZCknHsPSBaRAPo2939_7w&s"} alt="user" />
+                                <img width={'40px'} height={'40px'} style={{ borderRadius: '50%' }} className="mx-2" src={dp=="" ? "https://cdn-icons-png.flaticon.com/512/149/149071.png" :dp.startsWith('https://lh3.googleusercontent.com/')?dp:`${server_url}/uploads/${dp}`} alt="user" />
                             </button>
                             {dropDown && <div className="absolute right-0 z-10 mt-2 w-40 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black/5 focus:outline-hidden">
                                 <div className="py-1">

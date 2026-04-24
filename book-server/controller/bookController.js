@@ -1,4 +1,5 @@
 const books = require('../model/bookModel')
+const stripe = require('stripe')(process.env.stripeSecret)
 
 // addBookController
 exports.addBookController = async (req, res) => {
@@ -35,83 +36,177 @@ exports.addBookController = async (req, res) => {
 
 // home Book Controller
 
-exports.getHomeBooksController = async(req,res)=>{
+exports.getHomeBooksController = async (req, res) => {
     console.log("inside home book controller");
-    try{
-        const homeBooks = await books.find().sort({_id:-1}).limit(4)
+    try {
+        const homeBooks = await books.find().sort({ _id: -1 }).limit(4)
         res.status(200).json(homeBooks)
 
-    }catch(error){
+    } catch (error) {
         console.log(error);
         res.status(500).json(error)
-        
+
     }
-    
+
 }
 
 // get all user book Controller
 
-exports.getAllUserBookController = async(req,res)=>{
+exports.getAllUserBookController = async (req, res) => {
     console.log("inside all user book controller");
-    
-    const searchKey=req.query.search
-    console.log(searchKey);
-    
 
-    const loginUserMail= req.payload
-    try{
-        const allBooks = await books.find({sellerMail:{$ne:loginUserMail},title:{$regex:searchKey,$options:'i'}})
+    const searchKey = req.query.search
+    console.log(searchKey);
+
+
+    const loginUserMail = req.payload
+    try {
+        const allBooks = await books.find({ sellerMail: { $ne: loginUserMail }, title: { $regex: searchKey, $options: 'i' } })
         res.status(200).json(allBooks)
 
-    }catch(error){
+    } catch (error) {
         console.log(error);
-        res.status(500).json(error)        
-    }   
+        res.status(500).json(error)
+    }
 }
 
 // getUserProfileBookController
-exports.getUserProfileBookController = async(req,res)=>{
+exports.getUserProfileBookController = async (req, res) => {
     console.log("inside all user book controller");
 
-    const loginUserMail= req.payload
-    try{
-        const allBooks = await books.find({sellerMail:loginUserMail})
+    const loginUserMail = req.payload
+    try {
+        const allBooks = await books.find({ sellerMail: loginUserMail })
         res.status(200).json(allBooks)
 
-    }catch(error){
+    } catch (error) {
         console.log(error);
-        res.status(500).json(error)        
-    }   
+        res.status(500).json(error)
+    }
 }
 
 // getPurchaseBookController
-exports.getPurchaseBookController = async(req,res)=>{
+exports.getPurchaseBookController = async (req, res) => {
     console.log("inside all user book controller");
 
-    const loginUserMail= req.payload
-    try{
-        const purchaseBooks = await books.find({buyerMail:loginUserMail})
+    const loginUserMail = req.payload
+    try {
+        const purchaseBooks = await books.find({ buyerMail: loginUserMail })
         res.status(200).json(purchaseBooks)
 
-    }catch(error){
+    } catch (error) {
         console.log(error);
-        res.status(500).json(error)        
-    } 
+        res.status(500).json(error)
+    }
 
 }
 
 // viewBookController
-exports.viewBookController = async(req,res)=>{
+exports.viewBookController = async (req, res) => {
     console.log("inside view book controller");
 
-    const {id}=req.params
-    try{
-        const viewBooks = await books.findById({_id:id})
+    const { id } = req.params
+    try {
+        const viewBooks = await books.findById({ _id: id })
         res.status(200).json(viewBooks)
 
-    }catch(error){
+    } catch (error) {
         console.log(error);
-        res.status(500).json(error)        
-    } 
+        res.status(500).json(error)
+    }
 
+}
+
+// get all books Controller
+
+exports.getAllBooksController = async (req, res) => {
+    console.log("inside all book controller");
+    try {
+        const allBooks = await books.find()
+        res.status(200).json(allBooks)
+
+    } catch (error) {
+        console.log(error);
+        res.status(500).json(error)
+    }
+}
+
+// Update book status Controller
+
+exports.updateBookStatusController = async (req, res) => {
+    console.log("inside update book ststus controller");
+    const { id } = req.params
+    try {
+        const updateBook = await books.findById({ _id: id })
+        updateBook.status = 'Approved'
+        await updateBook.save()
+
+        res.status(200).json(updateBook)
+
+    } catch (error) {
+        console.log(error);
+        res.status(500).json(error)
+    }
+}
+
+// Remove books Controller
+
+exports.removeBooksController = async (req, res) => {
+    console.log("inside remove books controller");
+    const { id } = req.params
+    try {
+        const removeBooks = await books.findByIdAndDelete({ _id: id })
+        res.status(200).json(removeBooks)
+    } catch (error) {
+        console.log(error);
+        res.status(500).json(error)
+    }
+}
+
+// Book Payment Controller
+
+exports.bookPaymentController = async (req, res) => {
+    console.log("inside book payment controller");
+    // book details fron url
+    const { id } = req.params
+    // buyer mail
+    const email = req.payload
+
+    try {
+        const bookDetails = await books.findById({ _id: id })
+        bookDetails.status = 'sold'
+        bookDetails.buyerMail = email
+        await bookDetails.save()
+        const line_items = [{
+            price_data: {
+                currency: 'usd',
+                product_data: {
+                    name: bookDetails.title,
+                    description: `${bookDetails.author} | ${bookDetails.publisher}`,
+                    images: bookDetails.uploadImg,
+                    metadata: {
+                        title: bookDetails.title, author: bookDetails.author, imageUrl: bookDetails.imageUrl, price: bookDetails.price
+                    }
+                },
+                unit_amount: Math.round(bookDetails.discountPrice * 100)
+            },
+            quantity: 1,
+        }]
+        const session = await stripe.checkout.sessions.create({
+            "payment_method_types": ["card"],
+            line_items,
+            mode: 'payment',
+            success_url: 'http://localhost:5173/payment-success',
+            cancel_url:'http://localhost:5173/payment-failed'
+           
+        });
+
+console.log(session);
+res.status(200).json({checkOutURL:session.url})
+
+
+    } catch (error) {
+        console.log(error);
+        res.status(500).json(error)
+    }
 }
